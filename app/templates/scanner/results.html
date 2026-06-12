@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}SecureScan AI - Audit Report #{{ scan.id }}{% endblock %}
+{% block page_title %}Audit Findings Report{% endblock %}
+
+{% block content %}
+<!-- Scan Summary Panel -->
+<div class="glass-card p-4 mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h4 class="text-light mb-2">Scan Details: <span class="text-info">{{ scan.scan_type }}</span></h4>
+            <div class="text-secondary small d-flex flex-wrap gap-3">
+                <span><i class="bi bi-tag-fill me-1"></i>ID: #{{ scan.id }}</span>
+                <span><i class="bi bi-clock-fill me-1"></i>Date: {{ scan.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                <span><i class="bi bi-hourglass-split me-1"></i>Duration: 
+                    {% if scan.completed_at %}
+                        {{ (scan.completed_at - scan.started_at).total_seconds() | round(2) }} seconds
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </span>
+                <span>
+                    {% if scan.is_simulation %}
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-30">Simulated Scan</span>
+                    {% else %}
+                        <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-30">Live Scan</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="dropdown d-inline-block">
+                <button class="btn btn-cyber py-2 px-4 dropdown-toggle" type="button" id="exportReportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-download me-2"></i>Export Report
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border border-secondary shadow" aria-labelledby="exportReportDropdown" style="background-color: #0f172a; min-width: 180px;">
+                    <li>
+                        <a class="dropdown-item py-2 text-light" href="{{ url_for('reports.download_pdf_report', scan_id=scan.id) }}">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Download PDF
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2 text-light" href="{{ url_for('reports.download_json_report', scan_id=scan.id) }}">
+                            <i class="bi bi-file-code-fill text-info me-2"></i>Download JSON
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2 text-light" href="{{ url_for('reports.download_csv_report', scan_id=scan.id) }}">
+                            <i class="bi bi-file-earmark-spreadsheet-fill text-success me-2"></i>Download CSV
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <hr style="border-color: var(--border-color);" class="my-3">
+    
+    <div class="row text-center g-3">
+        <div class="col-6 col-md-3">
+            <div class="py-2">
+                <div class="metric-value small text-light">{{ scan.total_payloads }}</div>
+                <div class="text-muted small">Total Payloads Tested</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="py-2">
+                {% if scan.vulnerabilities_found > 0 %}
+                    <div class="metric-value small text-danger">{{ scan.vulnerabilities_found }}</div>
+                {% else %}
+                    <div class="metric-value small text-success">0</div>
+                {% endif %}
+                <div class="text-muted small">Exploits Succeeded</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="py-2">
+                {% if scan.vulnerabilities_found > 0 %}
+                    <span class="badge-sev sev-{{ scan.max_severity.lower() }} px-3 py-1 font-weight-bold" style="font-size: 0.9rem;">{{ scan.max_severity }}</span>
+                {% else %}
+                    <span class="badge-sev sev-safe px-3 py-1 font-weight-bold" style="font-size: 0.9rem;">Safe</span>
+                {% endif %}
+                <div class="text-muted small mt-2">Maximum Risk Level</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="py-2">
+                <span class="badge {% if scan.status == 'Completed' %}bg-success{% else %}bg-danger{% endif %} bg-opacity-10 text-{% if scan.status == 'Completed' %}success{% else %}danger{% endif %} border border-{% if scan.status == 'Completed' %}success{% else %}danger{% endif %} border-opacity-30 px-3 py-1 fw-bold" style="font-size: 0.9rem;">{{ scan.status }}</span>
+                <div class="text-muted small mt-2">Scanner State</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Findings Detailed List -->
+<div class="glass-card p-4">
+    <h5 class="card-title text-light mb-4"><i class="bi bi-bug-fill text-danger me-2"></i>Tested Exploit Payloads</h5>
+
+    <div class="accordion accordion-flush" id="findingsAccordion">
+        {% if scan.results %}
+            {% for result in scan.results %}
+            <div class="accordion-item bg-transparent text-light border-0 mb-3 glass-card" style="box-shadow: none;">
+                <h2 class="accordion-header" id="heading-{{ result.id }}">
+                    <button class="accordion-button collapsed bg-transparent text-light border-0 py-3 px-4 d-flex align-items-center gap-2 justify-content-between" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ result.id }}" aria-expanded="false" aria-controls="collapse-{{ result.id }}" style="box-shadow: none;">
+                        <div class="d-flex align-items-center flex-grow-1 flex-wrap gap-2 text-start">
+                            <code class="text-info bg-dark bg-opacity-40 px-2 py-1 rounded small" style="font-family: monospace; border: 1px solid var(--border-color); font-size: 0.85rem;">{{ result.payload }}</code>
+                            <span class="badge bg-{% if result.status == 'Vulnerable' %}danger{% elif result.status == 'Safe' %}success{% else %}warning{% endif %} bg-opacity-15 text-{% if result.status == 'Vulnerable' %}danger{% elif result.status == 'Safe' %}success{% else %}warning{% endif %} border border-{% if result.status == 'Vulnerable' %}danger{% elif result.status == 'Safe' %}success{% else %}warning{% endif %} border-opacity-20 px-2 py-1 small rounded">
+                                {{ result.status }}
+                            </span>
+                            {% if result.status == 'Vulnerable' %}
+                                <span class="badge-sev sev-{{ result.severity.lower() }} py-1 px-2 small">{{ result.severity }}</span>
+                            {% endif %}
+                            <span class="text-secondary small ms-auto me-3"><i class="bi bi-clock"></i> {{ result.execution_time }}s</span>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapse-{{ result.id }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ result.id }}" data-bs-parent="#findingsAccordion">
+                    <div class="accordion-body bg-dark bg-opacity-20 rounded-bottom p-4 border-top" style="border-color: var(--border-color) !important;">
+                        
+                        <div class="row g-3">
+                            <!-- Left Column: Console Output -->
+                            <div class="col-lg-6">
+                                <h6 class="text-secondary small mb-2"><i class="bi bi-terminal me-1"></i>Audit Execution Console Output:</h6>
+                                {% if result.evidence %}
+                                    <pre class="bg-black bg-opacity-60 text-success p-3 rounded border small mb-0" style="font-family: monospace; font-size: 0.85rem; border-color: rgba(255,255,255,0.05) !important; white-space: pre-wrap; word-break: break-all; max-height: 250px; overflow-y: auto;">{{ result.evidence }}</pre>
+                                {% else %}
+                                    <p class="text-secondary small mb-0 italic">No output returned for this payload.</p>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Right Column: Education & Remediation -->
+                            <div class="col-lg-6">
+                                {% if result.status == 'Vulnerable' %}
+                                    <div class="p-3 rounded border border-danger border-opacity-10" style="background-color: rgba(255, 0, 85, 0.02);">
+                                        <h6 class="text-danger small fw-bold mb-2"><i class="bi bi-info-circle-fill me-1"></i>Vulnerability Analysis (Beginner Friendly)</h6>
+                                        
+                                        {% if scan.scan_type == 'Command Injection' %}
+                                            <p class="text-secondary small mb-1"><strong>What is it?</strong> Raw inputs are sent to the operating system shell as commands. Attackers can attach additional commands (using <code>;</code> or <code>&</code>) to run administrative tasks.</p>
+                                            <p class="text-secondary small mb-1"><strong>Real-World Impact:</strong> Complete server takeover, file extraction, database wipeout, or ransomware deployment.</p>
+                                            <p class="text-secondary small mb-2"><strong>How to Fix:</strong> Avoid using shell executions. Instead use parameterized shell execution APIs like Python's <code>subprocess.run()</code> with list argument structure (e.g. <code>['ping', '-c', '3', ip]</code>) and <code>shell=False</code>.</p>
+                                            <a href="https://owasp.org/Top10/A03_2021-Injection/" target="_blank" class="btn btn-outline-danger btn-xs py-0 px-2 rounded small" style="font-size: 0.72rem;"><i class="bi bi-box-arrow-up-right me-1"></i>OWASP A03:2021-Injection</a>
+                                            
+                                        {% elif scan.scan_type == 'XSS' %}
+                                            <p class="text-secondary small mb-1"><strong>What is it?</strong> Input is reflected back onto the page without escaping, letting attackers inject malicious HTML/JS scripts that execute in other users' browsers.</p>
+                                            <p class="text-secondary small mb-1"><strong>Real-World Impact:</strong> Cookie session theft, login credential phishing, defacement of the page layout, and redirects to external scams.</p>
+                                            <p class="text-secondary small mb-2"><strong>How to Fix:</strong> HTML-encode user inputs before rendering (e.g. escape <code>&lt;</code> as <code>&amp;lt;</code>). Use built-in template autoescaping (like Flask Jinja2).</p>
+                                            <a href="https://owasp.org/Top10/A03_2021-Injection/" target="_blank" class="btn btn-outline-warning btn-xs py-0 px-2 rounded small" style="font-size: 0.72rem;"><i class="bi bi-box-arrow-up-right me-1"></i>OWASP A03:2021-Injection (XSS)</a>
+                                            
+                                        {% elif scan.scan_type == 'SQL Injection' %}
+                                            <p class="text-secondary small mb-1"><strong>What is it?</strong> Input strings are concatenated directly into SQL database queries, enabling queries to be manipulated to bypass password fields or leak data.</p>
+                                            <p class="text-secondary small mb-1"><strong>Real-World Impact:</strong> Sensitive data breaches, user credentials leaks, administrative account bypasses, or entire database drop commands.</p>
+                                            <p class="text-secondary small mb-2"><strong>How to Fix:</strong> Use Parameterized Queries/Prepared Statements (e.g. via ORMs like SQLAlchemy) to ensure database engines treat inputs as data, not instructions.</p>
+                                            <a href="https://owasp.org/Top10/A03_2021-Injection/" target="_blank" class="btn btn-outline-danger btn-xs py-0 px-2 rounded small" style="font-size: 0.72rem;"><i class="bi bi-box-arrow-up-right me-1"></i>OWASP A03:2021-Injection (SQLi)</a>
+                                            
+                                        {% elif scan.scan_type == 'CSRF' %}
+                                            <p class="text-secondary small mb-1"><strong>What is it?</strong> The system accepts request actions (like password changes) from external sources without validating if the request was initiated deliberately by the user.</p>
+                                            <p class="text-secondary small mb-1"><strong>Real-World Impact:</strong> Unintended password changes, fund transfers, or email modifications leading to account takeover.</p>
+                                            <p class="text-secondary small mb-2"><strong>How to Fix:</strong> Generate and check a unique, cryptographically strong anti-CSRF token for all state-changing requests (POST/PUT).</p>
+                                            <a href="https://owasp.org/Top10/A01_2021-Broken-Access-Control/" target="_blank" class="btn btn-outline-success btn-xs py-0 px-2 rounded small" style="font-size: 0.72rem;"><i class="bi bi-box-arrow-up-right me-1"></i>OWASP A01:2021-Broken Access Control</a>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="p-3 rounded border border-success border-opacity-10" style="background-color: rgba(34, 197, 94, 0.02);">
+                                        <h6 class="text-success small fw-bold mb-2"><i class="bi bi-shield-check me-1"></i>Safe Result Verified</h6>
+                                        <p class="text-secondary small mb-0">The payload injection attempt did not trigger any vulnerable indicators on the target system. The application escaped or handled the input correctly, confirming the input point is safe from this specific exploit vector.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center text-secondary py-4">No payload logs registered for this scan.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

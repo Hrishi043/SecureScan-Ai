@@ -1,0 +1,56 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Injection Attacks - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://media.licdn.com/dms/image/v2/D4E22AQH7WmsZcwRJbQ/feedshare-shrink_800/feedshare-shrink_800/0/1719493524928?e=2147483647&v=beta&t=xVfsC9EuebLy4PkphEkXIhyGcV-yiC5zUedSLUNXDs0" alt="SQL Injection Example" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj3fHpXL_Mqt2qDHqpgDLX98hPpRMlZswkd2zX2ettAD8_Wxj9HWxQe6CrEHu1o0N7_nVn_7xroGqJhrtf1V7btN1cFgDKTkJAaG-xScICRTi2zLI3Vwnwr_0dEfibp2hgMB-Qi6C4TqtM/s728-rw-e365/microsoft-bug-bounty-program.png" alt="Code Injection Illustration" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">Understanding Injection Attacks</h5>
+        <p>Injection attacks occur when untrusted data is inserted into a command or query, leading to unintended execution of malicious code. Common types include SQL Injection, Command Injection, and Cross-Site Scripting (XSS). These vulnerabilities can expose sensitive data, compromise entire systems, or even lead to complete server control.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dumping a Million User Records via SQLi</td>
+                        <td>$12,000</td>
+                    </tr>
+                    <tr>
+                        <td>Executing Arbitrary Code on a Financial System</td>
+                        <td>$15,000</td>
+                    </tr>
+                    <tr>
+                        <td>XSS to Full Account Takeover</td>
+                        <td>$8,500</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="code-container">
+            <h5 class="text-light mt-4 mb-3">Example of a SQL Injection Attack</h5>
+            <pre class="text-light">
+                <code>
+    SELECT * FROM users WHERE username = 'admin' OR '1'='1' -- ' AND password = 'password';
+                </code>
+            </pre>
+            <p>This query bypasses authentication by always returning true, allowing attackers to log in as any user.</p>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">Impact & Takeaways</h5>
+        <ul>
+            <li>Always use parameterized queries to prevent SQL injection.</li>
+            <li>Sanitize and validate all user inputs to avoid command injection.</li>
+            <li>Implement Content Security Policy (CSP) to mitigate XSS attacks.</li>
+            <li>Use web application firewalls (WAFs) to detect and block malicious requests.</li>
+            <li>Regularly audit and patch vulnerabilities in your application code.</li>
+        </ul>

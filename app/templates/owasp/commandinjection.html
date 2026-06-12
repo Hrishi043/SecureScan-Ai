@@ -1,0 +1,58 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Command Injection - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://cdn.blackhatworld.com/img155/1/j/0/c/i/3/e/1j0ci3E.png" alt="Command Injection Attack" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://www.sapnasecurity.com/wp-content/uploads/2022/03/a90866_1500047d36a84edb9efaa891a6ff20ff_mv2.gif" alt="Code Execution Exploit" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">What is Command Injection?</h5>
+        <p>Command Injection is a critical vulnerability that occurs when an attacker is able to execute arbitrary system commands on a server due to improper input validation...</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Server Takeover via Ping Command</td>
+                        <td>$15,000</td>
+                    </tr>
+                    <tr>
+                        <td>Website Defacement Through Shell Injection</td>
+                        <td>$12,500</td>
+                    </tr>
+                    <tr>
+                        <td>Bypassing Filters for Root Access</td>
+                        <td>$9,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://media.licdn.com/dms/image/v2/D5622AQGNEkN3rmKJTQ/feedshare-shrink_800/feedshare-shrink_800/0/1686927087854?e=2147483647&v=beta&t=yKI74Wro8O2Nox0So3TDLY5T--UpTP5_f4-W1f0bic8" alt="Server Compromise" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://media.licdn.com/dms/image/v2/D4D22AQG2YDarsMHERg/feedshare-shrink_800/feedshare-shrink_800/0/1684266615691?e=2147483647&v=beta&t=vwteE066sSkncSvxJDUlJVmFgdbKkxJhu6dKGtnJY9o" alt="Malicious Command Execution" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">How Does It Work?</h5>
+        <ul>
+            <li>Web applications sometimes execute system commands using user input.</li>
+            <li>If input is not sanitized, an attacker can inject commands like <code>; rm -rf /</code>.</li>
+            <li>This allows full control over the server, leading to data breaches.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Use parameterized queries and input validation.</li>
+            <li>Restrict system command execution where possible.</li>
+            <li>Implement least privilege access to prevent escalation.</li>
+        </ul>

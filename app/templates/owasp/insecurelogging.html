@@ -1,0 +1,61 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Insecure Logging - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://assets.eweek.com/uploads/2020/10/BugHuntersSalary_5.jpg" alt="Logging Risk" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://assets.eweek.com/uploads/2020/10/BugHuntersSalary_8.jpg" alt="Sensitive Data in Logs" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">What is Insecure Logging?</h5>
+        <p>Insecure logging occurs when sensitive data is recorded in application logs without proper protection. Logs often contain user credentials, session tokens, API keys, and personally identifiable information (PII). Attackers can exploit exposed logs to gain unauthorized access and escalate privileges.</p>
+        <p>Logging is crucial for debugging and monitoring, but improper logging practices can turn it into a major security risk. Attackers often scan log files for credentials, internal API endpoints, and system vulnerabilities.</p>
+        <p>Companies with misconfigured logging systems may unintentionally expose logs to the public internet, making them accessible through search engines or log aggregation services.</p>
+        <p>Recent cyber incidents have shown that data leaks due to insecure logging can lead to severe financial losses and reputational damage for organizations.</p>
+        <p>To mitigate this risk, developers must enforce logging best practices, such as redacting sensitive information and ensuring proper access controls on log files.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>API Key Leakage in Debug Logs</td>
+                        <td>$10,000</td>
+                    </tr>
+                    <tr>
+                        <td>Session Hijacking via Exposed Logs</td>
+                        <td>$8,500</td>
+                    </tr>
+                    <tr>
+                        <td>Admin Credentials Found in System Logs</td>
+                        <td>$12,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+       
+        
+        <h5 class="text-light mt-4 mb-3">How Does It Work?</h5>
+        <ul>
+            <li>Applications generate logs for debugging and monitoring.</li>
+            <li>If sensitive data like passwords or API keys is logged, attackers can access it.</li>
+            <li>Exposed logs may be stored in public repositories or accessible through misconfigured cloud storage.</li>
+            <li>Log aggregation tools and centralized logging services may inadvertently expose confidential data.</li>
+            <li>Attackers use automated scripts to scan for insecure logs and extract sensitive information.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Never log passwords, API keys, or session tokens.</li>
+            <li>Use structured logging formats to control the type of data being recorded.</li>
+            <li>Restrict access to log files and enforce encryption for sensitive logs.</li>
+            <li>Regularly audit logs for potential leaks and remove unnecessary data.</li>
+            <li>Configure logging frameworks to redact sensitive information automatically.</li>
+        </ul>

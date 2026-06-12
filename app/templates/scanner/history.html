@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}SecureScan AI - Audit History{% endblock %}
+{% block page_title %}Security Audit History{% endblock %}
+
+{% block content %}
+<div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="card-title text-light mb-0"><i class="bi bi-journal-text text-info me-2"></i>Audit Logs Database</h5>
+        <a href="{{ url_for('scanner.run_scan_page') }}" class="btn btn-cyber btn-sm rounded-pill px-3">
+            <i class="bi bi-plus-circle me-1"></i>Start New Scan
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead>
+                <tr>
+                    <th>Scan Details</th>
+                    <th>Started At</th>
+                    <th>Status</th>
+                    <th>Vulnerabilities Detected</th>
+                    <th>Max Severity</th>
+                    <th>Mode</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if scans %}
+                    {% for scan in scans %}
+                    <tr>
+                        <td>
+                            <strong class="text-light">{{ scan.scan_type }}</strong>
+                            <div class="text-secondary small">ID: #{{ scan.id }}</div>
+                        </td>
+                        <td>
+                            <span class="text-light">{{ scan.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                        </td>
+                        <td>
+                            {% if scan.status == 'Running' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-arrow-repeat spin me-1"></i>Running</span>
+                            {% elif scan.status == 'Completed' %}
+                                <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-30">Completed</span>
+                            {% else %}
+                                <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.vulnerabilities_found > 0 %}
+                                <span class="badge bg-danger rounded-pill px-3">{{ scan.vulnerabilities_found }} Exploit(s) Succeeded</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill px-3">0 Found (Secure)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.vulnerabilities_found > 0 %}
+                                <span class="badge-sev sev-{{ scan.max_severity.lower() }}">{{ scan.max_severity }}</span>
+                            {% else %}
+                                <span class="badge-sev sev-safe">Safe</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.is_simulation %}
+                                <span class="badge bg-secondary bg-opacity-20 text-secondary border border-secondary border-opacity-30">Simulated</span>
+                            {% else %}
+                                <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30">Live Driver</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('scanner.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-info rounded-start px-3">
+                                    <i class="bi bi-eye"></i> View Results
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-light dropdown-toggle dropdown-toggle-split px-2" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="visually-hidden">Toggle Dropdown</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border border-secondary shadow" style="background-color: #0f172a;">
+                                    <li>
+                                        <a class="dropdown-item py-1 text-light" href="{{ url_for('reports.download_pdf_report', scan_id=scan.id) }}">
+                                            <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>PDF
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-1 text-light" href="{{ url_for('reports.download_json_report', scan_id=scan.id) }}">
+                                            <i class="bi bi-file-code-fill text-info me-1"></i>JSON
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-1 text-light" href="{{ url_for('reports.download_csv_report', scan_id=scan.id) }}">
+                                            <i class="bi bi-file-earmark-spreadsheet-fill text-success me-1"></i>CSV
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-5">
+                            <i class="bi bi-journal-x d-block mb-3" style="font-size: 3rem;"></i>
+                            <p class="mb-0">No audits found in the database. Head over to "Run Scan" to launch your first scan.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>SSRF Attack - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://www.hackerone.com/sites/default/files/inline-images/pasted%20image%200%20%282%29.png" alt="SSRF Attack" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://i.ytimg.com/vi/Ga9o--v-grA/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLB0aXnWwFQcvGyub5UdJlsQzmw3EQ" alt="SSRF Exploit" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">What is SSRF?</h5>
+        <p>Server-Side Request Forgery (SSRF) is a critical web security vulnerability that allows an attacker to make requests from a server-side application to internal or external resources. SSRF attacks can be exploited to access internal services, retrieve sensitive information, or even launch further attacks like privilege escalation and remote code execution.</p>
+        
+        <p>In most cases, SSRF occurs when a web application fetches remote resources based on user input without proper validation. Attackers can manipulate such requests to access internal network services, cloud metadata endpoints, or unauthorized external sites.</p>
+        
+        <p>For example, an attacker might exploit an SSRF vulnerability in a file import feature by providing a specially crafted URL pointing to an internal resource like <code>http://localhost:8080/admin</code>. If the application processes this request, it could expose sensitive data or enable further attacks.</p>
+        
+        <p>Cloud services like AWS, GCP, and Azure are particularly vulnerable to SSRF attacks due to metadata APIs that provide instance credentials. By targeting these APIs, attackers can extract access tokens and gain unauthorized control over cloud environments.</p>
+        
+        <p>SSRF vulnerabilities have been responsible for several high-profile security breaches, including data leaks, remote access to internal networks, and unauthorized database queries. Understanding how SSRF works and implementing strict security measures is crucial to preventing these attacks.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SSRF to Cloud Metadata Theft</td>
+                        <td>$18,000</td>
+                    </tr>
+                    <tr>
+                        <td>Internal Network Scanning via SSRF</td>
+                        <td>$14,500</td>
+                    </tr>
+                    <tr>
+                        <td>SSRF to Remote Code Execution</td>
+                        <td>$22,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://blog.bugv.io/wp-content/uploads/2024/06/Untitled-design-1.png" alt="SSRF in Action" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://i.ytimg.com/vi/qATIkiBUskI/maxresdefault.jpg" alt="Exploiting SSRF" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">How Does SSRF Work?</h5>
+        <ul>
+            <li>Web applications may fetch external resources using URLs provided by users.</li>
+            <li>Attackers manipulate input URLs to access restricted internal systems.</li>
+            <li>In cloud environments, attackers target metadata APIs to obtain credentials.</li>
+            <li>SSRF can be used to conduct port scanning, exploit services, or leak sensitive information.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Implement allowlists to restrict permitted URLs.</li>
+            <li>Validate and sanitize user input before processing requests.</li>
+            <li>Use network segmentation to limit internal access from web applications.</li>
+            <li>Disable unnecessary metadata API access for cloud services.</li>
+        </ul>

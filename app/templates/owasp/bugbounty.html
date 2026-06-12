@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}SecureScan AI - OWASP Learning Hub{% endblock %}
+{% block page_title %}OWASP Learning Hub{% endblock %}
+
+{% block extra_head %}
+<style>
+    .topic-btn {
+        flex: 1;
+        min-width: 140px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        transition: all 0.2s ease;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.02);
+    }
+    
+    .topic-btn:hover {
+        border-color: var(--accent-cyan);
+        background: rgba(0, 242, 254, 0.05);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+    
+    .topic-btn.active {
+        background: var(--grad-primary);
+        color: #080b11 !important;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(0, 242, 254, 0.2);
+    }
+    
+    #learning-content {
+        min-height: 350px;
+        transition: opacity 0.2s ease-in-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="glass-card p-4 mb-4">
+    <h5 class="text-light mb-3"><i class="bi bi-mortarboard me-2 text-info"></i>Select educational topic to explore:</h5>
+    
+    <!-- Topics Nav Grid -->
+    <div class="d-flex flex-wrap gap-2 justify-content-between mb-2">
+        <button class="btn btn-outline-light text-secondary topic-btn active" onclick="loadTopic(this, '/bubounty_authentication')">Authentication</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_brokenaccesscontrol')">Access Control</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_commandinjection')">Command Injection</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_idor')">IDOR</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_insecuredeserialization')">Deserialization</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_insecurelogging')">Insecure Logging</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_localfileinclusion')">LFI</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_securitymisconfiguration')">Misconfiguration</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_sqlinjection')">SQL Injection</button>
+        <button class="btn btn-outline-light text-secondary topic-btn" onclick="loadTopic(this, '/bubounty_ssrf')">SSRF</button>
+    </div>
+</div>
+
+<!-- Dynamic Topic Details Card -->
+<div class="glass-card p-4">
+    <div id="learning-content">
+        <div class="text-center text-secondary py-5">
+            <div class="spinner-border text-info mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mb-0">Loading topic details...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function loadTopic(btn, url) {
+        // Update active class
+        document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const contentDiv = document.getElementById('learning-content');
+        contentDiv.style.opacity = 0.4;
+        
+        fetch(url)
+            .then(response => {
+                if (!response.ok) throw new Error("Network response error");
+                return response.text();
+            })
+            .then(html => {
+                // Parse html to remove body/html tags if present (backward compatibility fallback)
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                
+                // If the returned template is a full HTML page, extract container or body content
+                const container = tempDiv.querySelector('.container') || tempDiv.querySelector('body') || tempDiv;
+                
+                contentDiv.innerHTML = container.innerHTML;
+                contentDiv.style.opacity = 1;
+            })
+            .catch(error => {
+                contentDiv.innerHTML = `
+                    <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger p-4 text-center rounded-3">
+                        <i class="bi bi-exclamation-octagon-fill d-block mb-2 style="font-size: 2rem;"></i>
+                        <strong>Failed to load learning resources.</strong>
+                        <div class="small mt-1">${error.message}</div>
+                    </div>
+                `;
+                contentDiv.style.opacity = 1;
+            });
+    }
+
+    // Auto load first topic on page open
+    window.addEventListener('DOMContentLoaded', () => {
+        const activeBtn = document.querySelector('.topic-btn.active');
+        if (activeBtn) {
+            loadTopic(activeBtn, '/bubounty_authentication');
+        }
+    });
+</script>
+{% endblock %}

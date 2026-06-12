@@ -1,0 +1,59 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Broken Access Control - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://www.stationx.net/wp-content/uploads/2024/01/1.-HackerOne.png" alt="Broken Access Control" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://www.classcentral.com/report/wp-content/uploads/2022/09/bug_bounty_banner.png" alt="Unauthorized Access" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">What is Broken Access Control?</h5>
+        <p>Broken Access Control is a serious security vulnerability where users can access data or functionalities they are not supposed to. This occurs due to improper enforcement of authentication or authorization rules.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Admin Panel Access via Direct URL</td>
+                        <td>$25,000</td>
+                    </tr>
+                    <tr>
+                        <td>Privilege Escalation Exploit</td>
+                        <td>$18,500</td>
+                    </tr>
+                    <tr>
+                        <td>Bypassing Role Restrictions</td>
+                        <td>$12,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">How Does It Work?</h5>
+        <ul>
+            <li>Web applications have different roles such as users, moderators, and admins.</li>
+            <li>When access control rules are weak, a normal user can escalate their privileges.</li>
+            <li>Attackers exploit misconfigured access control to view or modify restricted data.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Examples of Broken Access Control Attacks</h5>
+        <p>1. **IDOR (Insecure Direct Object References):** Attackers change the URL parameter to access restricted records.</p>
+        <p>2. **Forced Browsing:** Directly accessing hidden admin pages by entering their URLs.</p>
+        <p>3. **JWT Manipulation:** Modifying JSON Web Tokens to change user privileges.</p>
+        <p>4. **Role Tampering:** Changing role IDs in API requests to escalate privileges.</p>
+        <p>5. **CORS Misconfigurations:** Exploiting weak Cross-Origin Resource Sharing policies to access restricted endpoints.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Implement role-based access control (RBAC) and enforce strict permissions.</li>
+            <li>Use server-side authorization checks for every request.</li>
+            <li>Log all access control failures to detect and prevent exploitation.</li>
+            <li>Test APIs for access control flaws with automated security tools.</li>
+        </ul>

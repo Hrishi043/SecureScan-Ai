@@ -1,0 +1,52 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Security Misconfigurations - Bug Bounty Stories</h3>
+        
+      
+        
+        <h5 class="text-light mt-4 mb-3">What is Security Misconfiguration?</h5>
+        <p>Security misconfigurations occur when systems, applications, or cloud infrastructures are left with default settings, overly permissive access controls, or unnecessary features enabled. Attackers exploit these weaknesses to gain unauthorized access, execute arbitrary commands, or expose sensitive data. Common issues include default credentials, verbose error messages, exposed admin panels, and unpatched software.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Exposed Admin Panel Allowed Full System Control</td>
+                        <td>$20,000</td>
+                    </tr>
+                    <tr>
+                        <td>Unrestricted File Upload Led to RCE</td>
+                        <td>$18,500</td>
+                    </tr>
+                    <tr>
+                        <td>Default Credentials in a Production Database</td>
+                        <td>$12,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        
+        
+        <h5 class="text-light mt-4 mb-3">How Does It Work?</h5>
+        <ul>
+            <li>Attackers scan for misconfigured applications using tools like Shodan.</li>
+            <li>They exploit exposed admin panels, open ports, and default credentials.</li>
+            <li>Misconfigured cloud storage buckets may reveal confidential data.</li>
+            <li>Unpatched software allows attackers to use known exploits.</li>
+            <li>Excessive privileges may enable lateral movement across systems.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Disable unused features, services, and ports.</li>
+            <li>Change default credentials and enforce strong password policies.</li>
+            <li>Implement proper access controls and principle of least privilege.</li>
+            <li>Regularly update and patch all software and dependencies.</li>
+            <li>Use automated security scanning tools to identify misconfigurations.</li>
+        </ul>

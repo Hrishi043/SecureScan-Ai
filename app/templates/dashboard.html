@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block title %}SecureScan AI - Dashboard{% endblock %}
+{% block page_title %}Dashboard Analytics{% endblock %}
+
+{% block content %}
+<!-- Onboarding / Welcome Banner -->
+<div class="welcome-banner text-light mb-4 position-relative overflow-hidden">
+    <div class="row align-items-center">
+        <div class="col-md-9 position-relative" style="z-index: 2;">
+            <h4 class="fw-bold mb-2">Welcome to SecureScan AI, {{ current_user.username }}! 🛡️</h4>
+            <p class="text-secondary small mb-2">This is your security dashboard. Here you can monitor past audits, view severity metrics, and execute safety scans. If you are new to cybersecurity, you can safely trigger a **Simulation Mode** scan that tests target applications without making live network attacks.</p>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-cyber btn-sm px-3" onclick="triggerWalkthrough()">
+                    <i class="bi bi-play-fill me-1"></i>Start Walkthrough Tour
+                </button>
+                <a href="{{ url_for('scanner.run_scan_page') }}" class="btn btn-outline-info btn-sm px-3">
+                    <i class="bi bi-rocket-takeoff me-1"></i>Go to Scan Wizard
+                </a>
+            </div>
+        </div>
+        <div class="col-md-3 text-end d-none d-md-block">
+            <i class="bi bi-shield-check text-info" style="font-size: 5rem; opacity: 0.15;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Metric Cards Row -->
+<div class="row g-4 mb-4">
+    <!-- Total Scans -->
+    <div class="col-md-4">
+        <div class="glass-card p-4 d-flex align-items-center">
+            <div class="rounded-circle p-3 me-3" style="background-color: rgba(79, 172, 254, 0.1); color: var(--accent-blue);">
+                <i class="bi bi-shield-shaded" style="font-size: 2rem;"></i>
+            </div>
+            <div>
+                <div class="metric-value text-light">{{ total_scans }}</div>
+                <div class="metric-label">Total Audits Run <i class="bi bi-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="The total number of security checks you have executed."></i></div>
+            </div>
+        </div>
+    </div>
+    <!-- Total Vulnerabilities -->
+    <div class="col-md-4">
+        <div class="glass-card p-4 d-flex align-items-center">
+            <div class="rounded-circle p-3 me-3" style="background-color: rgba(255, 0, 85, 0.1); color: var(--sev-critical);">
+                <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
+            </div>
+            <div>
+                <div class="metric-value text-light">{{ total_vulnerabilities }}</div>
+                <div class="metric-label">Vulnerabilities Identified <i class="bi bi-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="Security flaws found during scans that need fixing."></i></div>
+            </div>
+        </div>
+    </div>
+    <!-- Security State -->
+    <div class="col-md-4">
+        <div class="glass-card p-4 d-flex align-items-center">
+            {% if total_vulnerabilities > 0 %}
+            <div class="rounded-circle p-3 me-3" style="background-color: rgba(249, 115, 22, 0.1); color: var(--sev-medium);">
+                <i class="bi bi-shield-slash-fill" style="font-size: 2rem;"></i>
+            </div>
+            <div>
+                <div class="metric-value text-warning">Action Req.</div>
+                <div class="metric-label">Overall Security Posture <i class="bi bi-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="The general security health grade of your target applications based on past scan records."></i></div>
+            </div>
+            {% else %}
+            <div class="rounded-circle p-3 me-3" style="background-color: rgba(34, 197, 94, 0.1); color: var(--sev-safe);">
+                <i class="bi bi-shield-check" style="font-size: 2rem;"></i>
+            </div>
+            <div>
+                <div class="metric-value text-success">Secure</div>
+                <div class="metric-label">Overall Security Posture <i class="bi bi-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="The general security health grade of your target applications based on past scan records."></i></div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart Container -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="card-title text-light mb-4"><i class="bi bi-pie-chart me-2" style="color: var(--accent-cyan);"></i>Severity Distribution <i class="bi bi-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="Breakdown of security bugs by danger level: Critical (highest risk) to Info (informational/lowest risk)."></i></h5>
+            <div class="d-flex justify-content-center align-items-center" style="position: relative; height: 260px;">
+                {% if total_vulnerabilities > 0 %}
+                <canvas id="severityChart"></canvas>
+                {% else %}
+                <div class="text-center text-secondary py-5">
+                    <i class="bi bi-shield-check text-success d-block mb-3" style="font-size: 3rem;"></i>
+                    <p class="mb-0 small">No vulnerabilities found. Start a scan to view details.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Scanners Cards -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="card-title text-light mb-4"><i class="bi bi-lightning-charge me-2" style="color: var(--accent-cyan);"></i>Quick Launch Center <i class="bi bi-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="Instantly start a new scan using one of the primary exploit engines."></i></h5>
+            <div class="row g-3">
+                <div class="col-6">
+                    <a href="{{ url_for('scanner.run_scan_page') }}" class="d-block glass-card p-3 text-center text-decoration-none hover-up">
+                        <i class="bi bi-terminal text-info d-block mb-2" style="font-size: 1.8rem;"></i>
+                        <span class="text-light small font-weight-bold d-block">Command Injection</span>
+                        <span class="text-muted d-block mt-1" style="font-size: 0.72rem;">Runs unauthorized commands on server</span>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{{ url_for('scanner.run_scan_page') }}" class="d-block glass-card p-3 text-center text-decoration-none hover-up">
+                        <i class="bi bi-code-slash text-warning d-block mb-2" style="font-size: 1.8rem;"></i>
+                        <span class="text-light small font-weight-bold d-block">XSS Reflected</span>
+                        <span class="text-muted d-block mt-1" style="font-size: 0.72rem;">Injects malicious browser scripts</span>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{{ url_for('scanner.run_scan_page') }}" class="d-block glass-card p-3 text-center text-decoration-none hover-up">
+                        <i class="bi bi-database text-danger d-block mb-2" style="font-size: 1.8rem;"></i>
+                        <span class="text-light small font-weight-bold d-block">SQL Injection</span>
+                        <span class="text-muted d-block mt-1" style="font-size: 0.72rem;">Accesses database records directly</span>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{{ url_for('scanner.run_scan_page') }}" class="d-block glass-card p-3 text-center text-decoration-none hover-up">
+                        <i class="bi bi-arrow-repeat text-success d-block mb-2" style="font-size: 1.8rem;"></i>
+                        <span class="text-light small font-weight-bold d-block">CSRF Exploit</span>
+                        <span class="text-muted d-block mt-1" style="font-size: 0.72rem;">Tricks users into unauthorized actions</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Scans Table -->
+<div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="card-title text-light mb-0"><i class="bi bi-clock-history me-2" style="color: var(--accent-cyan);"></i>Recent Audits</h5>
+        <a href="{{ url_for('scanner.history') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">View All History</a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-cyber mb-0">
+            <thead>
+                <tr>
+                    <th>Scan Type</th>
+                    <th>Execution Time</th>
+                    <th>Vulnerabilities</th>
+                    <th>Max Severity</th>
+                    <th>Mode</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if recent_scans %}
+                    {% for scan in recent_scans %}
+                    <tr>
+                        <td>
+                            <strong class="text-light">{{ scan.scan_type }}</strong>
+                            <div class="text-muted small">{{ scan.started_at.strftime('%b %d, %Y at %H:%M') }}</div>
+                        </td>
+                        <td>
+                            {% if scan.status == 'Running' %}
+                                <span class="text-info"><i class="bi bi-arrow-repeat spin"></i> Running...</span>
+                            {% elif scan.status == 'Completed' %}
+                                <span class="text-light">{{ scan.completed_at - scan.started_at }}</span>
+                            {% else %}
+                                <span class="text-danger">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.vulnerabilities_found > 0 %}
+                                <span class="text-danger font-weight-bold">{{ scan.vulnerabilities_found }} found</span>
+                            {% else %}
+                                <span class="text-success">0 (Safe)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.vulnerabilities_found > 0 %}
+                                <span class="badge-sev sev-{{ scan.max_severity.lower() }}">{{ scan.max_severity }}</span>
+                            {% else %}
+                                <span class="badge-sev sev-safe">Safe</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.is_simulation %}
+                                <span class="badge bg-secondary bg-opacity-20 text-secondary border border-secondary border-opacity-30">Simulated</span>
+                            {% else %}
+                                <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30">Live Driver</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('scanner.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-info rounded-3 px-3">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">
+                            No scan records found. Go to "Run Scan" to execute your first security audit.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Vulnerability Learning Corner -->
+<div class="glass-card p-4 mt-4">
+    <h5 class="card-title text-light mb-4"><i class="bi bi-book me-2" style="color: var(--accent-cyan);"></i>Vulnerability Knowledge Corner</h5>
+    <div class="row g-4">
+        <!-- Command Injection -->
+        <div class="col-md-6">
+            <div class="border border-opacity-10 rounded-3 p-3 h-100" style="background-color: rgba(255, 255, 255, 0.01); border-color: var(--border-color);">
+                <h6 class="text-info d-flex align-items-center mb-2">
+                    <i class="bi bi-terminal text-info me-2"></i> Command Injection
+                </h6>
+                <p class="text-secondary small mb-2"><strong>What it is:</strong> A flaw where user input is executed directly as system commands on the server.</p>
+                <div class="p-2 rounded-2 small mb-0" style="background-color: rgba(255, 255, 255, 0.02);">
+                    <span class="text-light fw-semibold">Analogy:</span> Like telling a smart assistant: "Play music, and delete all my files". If not secured, it will execute both.
+                </div>
+            </div>
+        </div>
+        <!-- XSS -->
+        <div class="col-md-6">
+            <div class="border border-opacity-10 rounded-3 p-3 h-100" style="background-color: rgba(255, 255, 255, 0.01); border-color: var(--border-color);">
+                <h6 class="text-warning d-flex align-items-center mb-2">
+                    <i class="bi bi-code-slash text-warning me-2"></i> Cross-Site Scripting (XSS)
+                </h6>
+                <p class="text-secondary small mb-2"><strong>What it is:</strong> Attacker injects malicious scripts that run inside a victim's browser session.</p>
+                <div class="p-2 rounded-2 small mb-0" style="background-color: rgba(255, 255, 255, 0.02);">
+                    <span class="text-light fw-semibold">Analogy:</span> Like gluing a fake button on a public ATM that records users' PIN numbers.
+                </div>
+            </div>
+        </div>
+        <!-- SQL Injection -->
+        <div class="col-md-6">
+            <div class="border border-opacity-10 rounded-3 p-3 h-100" style="background-color: rgba(255, 255, 255, 0.01); border-color: var(--border-color);">
+                <h6 class="text-danger d-flex align-items-center mb-2">
+                    <i class="bi bi-database text-danger me-2"></i> SQL Injection (SQLi)
+                </h6>
+                <p class="text-secondary small mb-2"><strong>What it is:</strong> Attacker manipulates input fields to trick the database into disclosing unauthorized records.</p>
+                <div class="p-2 rounded-2 small mb-0" style="background-color: rgba(255, 255, 255, 0.02);">
+                    <span class="text-light fw-semibold">Analogy:</span> Like writing "Give me access OR 1=1" on a bank check, convincing a teller to hand over vault keys.
+                </div>
+            </div>
+        </div>
+        <!-- CSRF -->
+        <div class="col-md-6">
+            <div class="border border-opacity-10 rounded-3 p-3 h-100" style="background-color: rgba(255, 255, 255, 0.01); border-color: var(--border-color);">
+                <h6 class="text-success d-flex align-items-center mb-2">
+                    <i class="bi bi-arrow-repeat text-success me-2"></i> Cross-Site Request Forgery (CSRF)
+                </h6>
+                <p class="text-secondary small mb-2"><strong>What it is:</strong> An exploit that tricks an authenticated user's browser into performing actions they didn't intend.</p>
+                <div class="p-2 rounded-2 small mb-0" style="background-color: rgba(255, 255, 255, 0.02);">
+                    <span class="text-light fw-semibold">Analogy:</span> Like a forged signature authorizing a bank transfer. The bank processes it because they trust the signature.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if total_vulnerabilities > 0 %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('severityChart').getContext('2d');
+        const data = {
+            labels: ['Critical', 'High', 'Medium', 'Low', 'Info'],
+            datasets: [{
+                data: [
+                    {{ severity_counts['Critical'] }},
+                    {{ severity_counts['High'] }},
+                    {{ severity_counts['Medium'] }},
+                    {{ severity_counts['Low'] }},
+                    {{ severity_counts['Info'] }}
+                ],
+                backgroundColor: [
+                    '#ff0055', # Critical
+                    '#ef4444', # High
+                    '#f97316', # Medium
+                    '#eab308', # Low
+                    '#06b6d4'  # Info
+                ],
+                borderWidth: 0
+            }]
+        };
+        
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#94a3b8',
+                            font: {
+                                family: 'Outfit',
+                                size: 12
+                            },
+                            padding: 15
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

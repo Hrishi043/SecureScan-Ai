@@ -1,0 +1,59 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Local File Inclusion (LFI) - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://docs.bugcrowd.com/assets/images/customer/add-bug-bounty/select-engagement.png" alt="LFI Vulnerability" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqFF0CpmJubsoRPUVt0Y1DRvjKnyN2-pLLhA&s" alt="LFI Attack" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">What is Local File Inclusion (LFI)?</h5>
+        <p>Local File Inclusion (LFI) is a vulnerability that allows an attacker to read files on a web server by exploiting poorly sanitized user input. If an application dynamically loads files using user-supplied parameters without validation, an attacker can traverse directories and access sensitive system files.</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Accessing /etc/passwd via PHP File Inclusion</td>
+                        <td>$10,000</td>
+                    </tr>
+                    <tr>
+                        <td>Gaining Admin Credentials Through Log File Reading</td>
+                        <td>$8,500</td>
+                    </tr>
+                    <tr>
+                        <td>Bypassing Authentication via Session Hijacking</td>
+                        <td>$12,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://i.cdn.newsbytesapp.com/images/l138_18631518188389.jpg" alt="LFI Exploitation" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgykfc4B2pIcSR8GbN-6N_nP-pVCR2VhnG6USVmkwjkbT70jNidQXhZrDnLp9O4KK2OEFkDVt_ytqzafMIN3oxh4-JHhm43uJsPv60KGuxkkQ9CXlHuNqyT1ecbOhwI-AjnRkK6F0rBKOlZqHN9w6Y-AX26XaBA0hpD68-eXMHGzDrG_-RBDnUiz5tvlxn2/s592/Screenshot%202025-03-07%20at%2011.07.56%E2%80%AFAM.png" alt="LFI Security Breach" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">How Does It Work?</h5>
+        <ul>
+            <li>Web applications dynamically include files using user-controlled parameters.</li>
+            <li>If the input is not properly validated, an attacker can traverse directories (e.g., <code>../../etc/passwd</code>).</li>
+            <li>This allows access to system files, application configurations, or even remote code execution.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Sanitize and validate user input to prevent directory traversal.</li>
+            <li>Use allowlists for file inclusion instead of directly including user input.</li>
+            <li>Restrict access permissions to sensitive files.</li>
+            <li>Disable unnecessary PHP functions like <code>include()</code> and <code>require()</code> when not needed.</li>
+        </ul>

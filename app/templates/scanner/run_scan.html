@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}SecureScan AI - Run Audit{% endblock %}
+{% block page_title %}Initiate Security Audit{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="glass-card p-5">
+            <!-- Wizard Navigation Status -->
+            <div class="wizard-nav mb-5">
+                <div class="wizard-nav-step active" id="navStep-1" data-bs-toggle="tooltip" title="Step 1: Define Target">1</div>
+                <div class="wizard-nav-step" id="navStep-2" data-bs-toggle="tooltip" title="Step 2: Choose Engine">2</div>
+                <div class="wizard-nav-step" id="navStep-3" data-bs-toggle="tooltip" title="Step 3: Configurations">3</div>
+                <div class="wizard-nav-step" id="navStep-4" data-bs-toggle="tooltip" title="Step 4: Launch Scan">4</div>
+            </div>
+
+            <!-- Form -->
+            <form action="{{ url_for('scanner.run_scan_page') }}" method="POST" id="scanForm" onsubmit="return handleLaunch(event)">
+                
+                <!-- STEP 1: TARGET URL -->
+                <div class="wizard-pane" id="pane-1">
+                    <div class="mb-4">
+                        <h4 class="text-light mb-2"><i class="bi bi-link-45deg text-info me-2"></i>Step 1: Enter Target Parameters</h4>
+                        <p class="text-secondary small">Define the target application address to perform security checks. For safety and demonstration, a local address is set by default.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="target_url" class="form-label">Target Application URL</label>
+                        <input type="url" class="form-control" id="target_url" name="target_url" value="http://localhost/dvwa" placeholder="e.g. http://localhost/dvwa" required>
+                        <div class="text-secondary small mt-2">
+                            <i class="bi bi-info-circle me-1 text-info"></i>
+                            <strong>What is a target?</strong> This is the website or API endpoint you wish to test for security bugs.
+                        </div>
+                    </div>
+
+                    <div class="border border-opacity-10 rounded-3 p-3 mb-4" style="background-color: rgba(255,255,255,0.01); border-color: var(--border-color);">
+                        <h6 class="text-light small mb-2"><i class="bi bi-lightbulb-fill text-warning me-1"></i>Quick Tip for Beginners</h6>
+                        <p class="text-secondary small mb-0">If you don't have a local security test site running, you can enter any dummy URL (e.g. <code>http://example.com</code>). Simply keep **Simulation Mode** checked in Step 3 to run a mock scan!</p>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="button" class="btn btn-cyber" onclick="goToStep(2)">Continue to Step 2 <i class="bi bi-chevron-right ms-1"></i></button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: CHOOSE ENGINE -->
+                <div class="wizard-pane d-none" id="pane-2">
+                    <div class="mb-4">
+                        <h4 class="text-light mb-2"><i class="bi bi-gear-wide-connected text-info me-2"></i>Step 2: Choose Exploit Engine</h4>
+                        <p class="text-secondary small">Select the specific vulnerability scanner module to execute against the target.</p>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Command Injection -->
+                        <div class="col-md-6">
+                            <label class="d-block glass-card p-3 h-100 hover-up cursor-pointer border border-opacity-20" style="border-color: var(--border-color);" id="label-engine-cmd">
+                                <input type="radio" name="scan_type" value="Command Injection" class="d-none" required onclick="selectEngine('cmd')">
+                                <h6 class="text-info mb-2"><i class="bi bi-terminal me-2"></i>Command Injection</h6>
+                                <p class="text-secondary small mb-0" style="font-size: 0.8rem;">Checks if input fields pass raw OS commands straight to the host server, risking total takeover.</p>
+                            </label>
+                        </div>
+                        <!-- XSS -->
+                        <div class="col-md-6">
+                            <label class="d-block glass-card p-3 h-100 hover-up cursor-pointer border border-opacity-20" style="border-color: var(--border-color);" id="label-engine-xss">
+                                <input type="radio" name="scan_type" value="XSS" class="d-none" onclick="selectEngine('xss')">
+                                <h6 class="text-warning mb-2"><i class="bi bi-code-slash me-2"></i>Reflected XSS</h6>
+                                <p class="text-secondary small mb-0" style="font-size: 0.8rem;">Tests if script input returns unmodified in pages, allowing attackers to hijack sessions via browsers.</p>
+                            </label>
+                        </div>
+                        <!-- SQLi -->
+                        <div class="col-md-6">
+                            <label class="d-block glass-card p-3 h-100 hover-up cursor-pointer border border-opacity-20" style="border-color: var(--border-color);" id="label-engine-sqli">
+                                <input type="radio" name="scan_type" value="SQL Injection" class="d-none" onclick="selectEngine('sqli')">
+                                <h6 class="text-danger mb-2"><i class="bi bi-database me-2"></i>SQL Injection</h6>
+                                <p class="text-secondary small mb-0" style="font-size: 0.8rem;">Tests if input alters database query logic to bypass authentication screens or extract private data tables.</p>
+                            </label>
+                        </div>
+                        <!-- CSRF -->
+                        <div class="col-md-6">
+                            <label class="d-block glass-card p-3 h-100 hover-up cursor-pointer border border-opacity-20" style="border-color: var(--border-color);" id="label-engine-csrf">
+                                <input type="radio" name="scan_type" value="CSRF" class="d-none" onclick="selectEngine('csrf')">
+                                <h6 class="text-success mb-2"><i class="bi bi-arrow-repeat me-2"></i>CSRF Exploit</h6>
+                                <p class="text-secondary small mb-0" style="font-size: 0.8rem;">Checks if administrative actions lack validation tokens, leaving actions open to forgery.</p>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToStep(1)"><i class="bi bi-chevron-left me-1"></i> Back</button>
+                        <button type="button" class="btn btn-cyber" onclick="validateStep2()">Continue to Step 3 <i class="bi bi-chevron-right ms-1"></i></button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: SETTINGS & CONFIG -->
+                <div class="wizard-pane d-none" id="pane-3">
+                    <div class="mb-4">
+                        <h4 class="text-light mb-2"><i class="bi bi-sliders text-info me-2"></i>Step 3: Define Parameters</h4>
+                        <p class="text-secondary small">Configure the execution settings and target authentication parameters.</p>
+                    </div>
+
+                    <div class="glass-card p-3 mb-4 border border-info border-opacity-20" style="background-color: rgba(0, 242, 254, 0.02);">
+                        <div class="form-check form-switch ps-5">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_simulation" name="is_simulation" checked style="width: 2.8em; height: 1.5em; cursor: pointer;" onclick="toggleSimulationText()">
+                            <label class="form-check-label text-light ms-2 fw-semibold" for="is_simulation" style="cursor: pointer;">
+                                Enable Safe Simulation Mode (Demo Mode)
+                            </label>
+                            <div class="text-secondary small mt-2" id="simulation-help-text">
+                                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> Safe Demo Mode Active:</span> Runs a mock audit instantly using pre-configured mock payloads. No external tools, WebDriver packages, or local target websites needed!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="live-driver-creds" class="d-none">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="username" class="form-label">Target App Username</label>
+                                <input type="text" class="form-control" id="username" name="username" value="admin">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">Target App Password</label>
+                                <input type="password" class="form-control" id="password" name="password" value="1">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="security_level" class="form-label">DVWA Security Level Target</label>
+                            <select class="form-control" id="security_level" name="security_level">
+                                <option value="low" selected>Low Security (Vulnerable)</option>
+                                <option value="medium">Medium Security (Basic filter checks)</option>
+                                <option value="high">High Security (Secure blocks)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToStep(2)"><i class="bi bi-chevron-left me-1"></i> Back</button>
+                        <button type="button" class="btn btn-cyber" onclick="goToStep(4)">Continue to Step 4 <i class="bi bi-chevron-right ms-1"></i></button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: REVIEW & LAUNCH -->
+                <div class="wizard-pane d-none" id="pane-4">
+                    <div class="mb-4">
+                        <h4 class="text-light mb-2"><i class="bi bi-shield-check text-info me-2"></i>Step 4: Review Parameters</h4>
+                        <p class="text-secondary small">Review security checks configuration before launching execution engines.</p>
+                    </div>
+
+                    <div class="glass-card p-4 mb-4 border border-opacity-10" style="border-color: var(--border-color);">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <span class="text-secondary small d-block">Target URL:</span>
+                                <strong class="text-light" id="summary-target">http://localhost/dvwa</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-secondary small d-block">Scanner Module:</span>
+                                <strong class="text-light" id="summary-engine">-</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-secondary small d-block">Execution Mode:</span>
+                                <strong class="text-light" id="summary-mode">Simulation Mode (Safe)</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-secondary small d-block">Target Authentication Username:</span>
+                                <strong class="text-light" id="summary-auth">admin</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-warning rounded-3 small p-3 mb-4">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Ethical Warning:</strong> Ensure you are authorized to run security audits on the target URL. Unauthorized testing of external sites is illegal. Use **Simulation Mode** if you are testing the platform itself.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToStep(3)"><i class="bi bi-chevron-left me-1"></i> Back</button>
+                        <button type="submit" class="btn btn-cyber px-4 font-weight-bold">
+                            <i class="bi bi-play-fill me-1"></i>Launch Scanner Agent
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+            <!-- Visual Progress Tracker Screen (Hidden initially) -->
+            <div id="progressScreen" class="d-none text-center py-5">
+                <div class="spinner-border text-info mb-4" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                
+                <h4 class="text-light mb-2" id="progressTitle">Audit Scan Running...</h4>
+                
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-8">
+                        <div class="progress bg-dark rounded-pill border" style="height: 20px; border-color: var(--border-color);">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" id="progressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <!-- Simulated Console Logs -->
+                        <div class="bg-black bg-opacity-80 border rounded p-3 text-start small font-monospace" style="border-color: var(--border-color); height: 160px; overflow-y: auto; color: var(--accent-cyan);" id="consoleLogs">
+                            <div class="text-secondary">[SYSTEM] Initializing SecureScan Engine...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentStep = 1;
+
+    function goToStep(step) {
+        // Hide all panes
+        document.querySelectorAll('.wizard-pane').forEach(p => p.classList.add('d-none'));
+        // Show current pane
+        document.getElementById(`pane-${step}`).classList.remove('d-none');
+
+        // Update nav status
+        for (let i = 1; i <= 4; i++) {
+            const stepBtn = document.getElementById(`navStep-${i}`);
+            if (i === step) {
+                stepBtn.className = 'wizard-nav-step active';
+            } else if (i < step) {
+                stepBtn.className = 'wizard-nav-step completed';
+            } else {
+                stepBtn.className = 'wizard-nav-step';
+            }
+        }
+        currentStep = step;
+
+        // Build Summary screen fields
+        if (step === 4) {
+            document.getElementById('summary-target').innerText = document.getElementById('target_url').value;
+            
+            const selectedEngine = document.querySelector('input[name="scan_type"]:checked');
+            document.getElementById('summary-engine').innerText = selectedEngine ? selectedEngine.value : "None Selected";
+
+            const isSimulated = document.getElementById('is_simulation').checked;
+            document.getElementById('summary-mode').innerText = isSimulated ? "Simulation Mode (Safe Demo)" : "Live Driver (Active Browser Exploit)";
+            
+            document.getElementById('summary-auth').innerText = document.getElementById('username').value;
+        }
+    }
+
+    function selectEngine(id) {
+        // Clear all borders
+        ['cmd', 'xss', 'sqli', 'csrf'].forEach(x => {
+            document.getElementById(`label-engine-${x}`).style.borderColor = 'var(--border-color)';
+            document.getElementById(`label-engine-${x}`).style.boxShadow = 'none';
+        });
+
+        // Set selected border glow
+        const element = document.getElementById(`label-engine-${id}`);
+        element.style.borderColor = 'var(--accent-cyan)';
+        element.style.boxShadow = '0 0 10px rgba(0, 242, 254, 0.2)';
+    }
+
+    function validateStep2() {
+        const selectedEngine = document.querySelector('input[name="scan_type"]:checked');
+        if (!selectedEngine) {
+            alert("Please select one of the scanner engine modules to continue.");
+            return;
+        }
+        goToStep(3);
+    }
+
+    function toggleSimulationText() {
+        const isSimulated = document.getElementById('is_simulation').checked;
+        const helpText = document.getElementById('simulation-help-text');
+        const liveCreds = document.getElementById('live-driver-creds');
+
+        if (isSimulated) {
+            helpText.innerHTML = '<span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> Safe Demo Mode Active:</span> Runs a mock audit instantly using pre-configured mock payloads. No external tools, WebDriver packages, or local target websites needed!';
+            liveCreds.classList.add('d-none');
+        } else {
+            helpText.innerHTML = '<span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> Active Scanning Mode:</span> Requires a local target site (DVWA at http://localhost/dvwa) andchromedriver.exe to run actual exploits via Chrome browser.';
+            liveCreds.classList.remove('d-none');
+        }
+    }
+
+    // Handle scan progress animation before submission
+    function handleLaunch(event) {
+        event.preventDefault(); // Stop instant submission
+        
+        // Hide wizard forms
+        document.getElementById('scanForm').classList.add('d-none');
+        document.querySelector('.wizard-nav').classList.add('d-none');
+        document.getElementById('progressScreen').classList.remove('d-none');
+
+        const isSimulated = document.getElementById('is_simulation').checked;
+        const scanType = document.querySelector('input[name="scan_type"]:checked').value;
+        const target = document.getElementById('target_url').value;
+
+        // Custom step messages
+        const messages = [
+            { pct: 10, log: `[INFO] Initializing ${scanType} scan module...` },
+            { pct: 25, log: `[INFO] Setting up sandbox environment configurations.` },
+            { pct: 40, log: `[INFO] Routing request parameters to target: ${target}` },
+            { pct: 55, log: `[INFO] Accessing authentication handshake parameters...` },
+            { pct: 70, log: `[INFO] Deploying payload exploit vectors against target inputs...` },
+            { pct: 85, log: `[INFO] Reading and validating response code buffers...` },
+            { pct: 95, log: `[INFO] Parsing payload return results. Compiling PDF audit structure...` },
+            { pct: 100, log: `[SUCCESS] Database transaction logged. Redirecting...` }
+        ];
+
+        let i = 0;
+        const progressBar = document.getElementById('progressBar');
+        const consoleLogs = document.getElementById('consoleLogs');
+        const progressTitle = document.getElementById('progressTitle');
+
+        function updateProgress() {
+            if (i < messages.length) {
+                const item = messages[i];
+                progressBar.style.width = `${item.pct}%`;
+                progressBar.innerText = `${item.pct}%`;
+                progressBar.setAttribute('aria-valuenow', item.pct);
+                
+                // Add console log
+                const logEl = document.createElement('div');
+                logEl.className = 'text-light';
+                logEl.innerHTML = `<span class="text-secondary">[${new Date().toLocaleTimeString()}]</span> ${item.log}`;
+                consoleLogs.appendChild(logEl);
+                consoleLogs.scrollTop = consoleLogs.scrollHeight;
+
+                i++;
+                // Progress duration speeds (simulation mode is faster)
+                setTimeout(updateProgress, isSimulated ? 450 : 900);
+            } else {
+                // Submit form
+                document.getElementById('scanForm').submit();
+            }
+        }
+
+        updateProgress();
+        return false;
+    }
+</script>
+{% endblock %}

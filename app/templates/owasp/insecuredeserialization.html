@@ -1,0 +1,65 @@
+<h3 class="text-info mb-4"><i class="bi bi-shield-exclamation me-2"></i>Insecure Deserialization - Bug Bounty Stories</h3>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://labsadmin.detectify.com/app/uploads/2023/08/Screenshot-2021-11-30-at-10.09.37.png" alt="Insecure Deserialization Attack" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://miro.medium.com/v2/resize:fit:1400/1*a366fdcpiTPZVUv5e5xtsA.jpeg" alt="Exploit Example" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">What is Insecure Deserialization?</h5>
+        <p>Insecure Deserialization is a severe security vulnerability where untrusted or manipulated serialized data is processed without proper validation. Attackers exploit this to execute arbitrary code, escalate privileges, or even take full control of the system...</p>
+        
+        <h5 class="text-light mt-4 mb-3">Real-Life Bug Bounty Stories</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-cyber mb-0">
+                <thead>
+                    <tr>
+                        <th>Story</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Remote Code Execution via PHP Object Injection</td>
+                        <td>$20,000</td>
+                    </tr>
+                    <tr>
+                        <td>Admin Account Takeover Through Deserialization</td>
+                        <td>$15,500</td>
+                    </tr>
+                    <tr>
+                        <td>Bypassing Authentication Using Session Manipulation</td>
+                        <td>$12,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="row text-center">
+            <div class="col-md-6 mb-3"><img src="https://cdn.prod.website-files.com/64949dc489c374ac1c5faa91/657c67d1b97c442d164a5738_c5a25ef7-6c96-47be-a765-5eedd6414dd0.png" alt="Serialized Object Attack" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+            <div class="col-md-6 mb-3"><img src="https://www.imperva.com/blog/wp-content/uploads/sites/9/2020/11/imageLikeEmbed.png" alt="Attack Vector" class="img-fluid rounded-3 border border-secondary border-opacity-25">
+            </div>
+        </div>
+        
+        <h5 class="text-light mt-4 mb-3">How Does It Work?</h5>
+        <ul>
+            <li>Web applications serialize objects and store them for later use.</li>
+            <li>If an attacker tampers with serialized data, the system might execute malicious payloads.</li>
+            <li>Languages like PHP, Java, and Python are highly vulnerable to this exploit.</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Common Exploits</h5>
+        <ul>
+            <li>Remote Code Execution (RCE) via Object Injection</li>
+            <li>Session Hijacking by Modifying User Tokens</li>
+            <li>Privilege Escalation by Manipulating User Roles</li>
+        </ul>
+        
+        <h5 class="text-light mt-4 mb-3">Prevention & Security Measures</h5>
+        <ul>
+            <li>Use strong serialization frameworks that validate data integrity.</li>
+            <li>Implement strict input validation to prevent tampering.</li>
+            <li>Apply cryptographic signatures to serialized objects.</li>
+        </ul>
